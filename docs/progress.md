@@ -57,3 +57,17 @@ Auth: провайдер Email включён, Confirm email включено, S
 - Site URL / Redirect URLs: http://localhost:5173
 
 Коммит: 4c530e2 (HEAD -> main, origin/main, origin/HEAD) Lab 6: add auth and persistent personal records
+
+## ЛР 7 — Полный CRUD, связи и поиск
+
+Сущность `books`, связанная таблица `genres` (публичный справочник). FK `books.genre_id → genres.id` с `on update cascade on delete restrict`: жанр, который используется, удалить нельзя. Добавлены индексы `books_owner_status_idx (owner_id, status)` и `books_genre_id_idx (genre_id)`.
+
+Книга и жанр читаются одним запросом `select ..., genres(id, name)` в `src/services/books.ts`, там же преобразование snake_case в типы интерфейса. Фильтры (`BookFilters`): текст по названию (`ilike`), статус и жанр передаются в запрос Supabase; панель `BookFiltersForm` применяет их по кнопке, «Сбросить» возвращает пустые значения. Различаются состояния: загрузка, ошибка с повтором, «книг пока нет» и «совпадений нет». Карточка и редактирование загружают книгу по id (`useBook`), список — `useBooks`.
+
+При сетевой ошибке форма сохраняет введённые значения, кнопка блокируется на время запроса.
+
+Порядок применения SQL: 1) `202610250001_initial_schema.sql`, 2) `seed.sql`, 3) `202610260001_books_owner_policies.sql`, 4) `202611140001_books_genre_fk_and_indexes.sql`.
+
+Проверка: создание книг с разными статусами и жанрами; фильтр по тексту, по статусу, их сочетание; «совпадений нет» и сброс; обновление после редактирования и перезагрузка страницы; Offline при сохранении; двойной клик «Сохранить»; удаление жанра в SQL Editor даёт ошибку restrict; второй аккаунт не видит и не меняет чужие записи; `npm run build` и `npm run preview`.
+
+Коммит: (вставь хэш после коммита)

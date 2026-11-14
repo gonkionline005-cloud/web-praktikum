@@ -5,9 +5,10 @@ export type Book = {
   title: string
   author: string
   genre: string
+  genreName: string
   status: BookStatus
   rating: number
   note: string
 }
 
-export type BookDraft = Omit<Book, 'id'>
+export type BookDraft = Omit<Book, 'id' | 'genreName'>

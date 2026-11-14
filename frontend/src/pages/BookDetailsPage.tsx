@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { useBook } from '../hooks/useBook'
 import type { Book, BookStatus } from '../types/book'
 
 type BookDetailsPageProps = {
-  books: Book[]
   onDelete: (id: string) => Promise<void>
 }
 
@@ -13,12 +13,27 @@ const statusLabels: Record<BookStatus, string> = {
   done: 'Прочитано',
 }
 
-export function BookDetailsPage({ books, onDelete }: BookDetailsPageProps) {
+export function BookDetailsPage({ onDelete }: BookDetailsPageProps) {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { load, retry } = useBook(id)
   const [pending, setPending] = useState(false)
   const [deleteError, setDeleteError] = useState('')
-  const book = books.find((item) => item.id === id)
+
+  if (load.status === 'loading') {
+    return <p role="status">Загружаем книгу…</p>
+  }
+
+  if (load.status === 'error') {
+    return (
+      <section>
+        <p role="alert">{load.message}</p>
+        <button type="button" onClick={retry}>Повторить</button>
+      </section>
+    )
+  }
+
+  const book = load.book
 
   if (!book) {
     return (
@@ -50,7 +65,7 @@ export function BookDetailsPage({ books, onDelete }: BookDetailsPageProps) {
     <section>
       <h1>{book.title}</h1>
       <p>Автор: {book.author}</p>
-      <p>Жанр (код): {book.genre}</p>
+      <p>Жанр: {book.genreName}</p>
       <p>Статус: {statusLabels[book.status]}</p>
       {book.status === 'done' && book.rating > 0 && (
         <p>Оценка: {book.rating} из 5</p>

@@ -16,6 +16,7 @@ export function BookCard({ book }: BookCardProps) {
         <Link to={`/books/${book.id}`}>{book.title}</Link>
       </h2>
       <p>Автор: {book.author}</p>
+      <p>Жанр: {book.genreName}</p>
       <p>Статус: {statusLabels[book.status]}</p>
     </article>
   )

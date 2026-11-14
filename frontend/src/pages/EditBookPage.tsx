@@ -1,16 +1,31 @@
 import { Link, useNavigate, useParams } from 'react-router'
 import { BookForm } from '../components/BookForm'
-import type { Book, BookDraft } from '../types/book'
+import { useBook } from '../hooks/useBook'
+import type { BookDraft } from '../types/book'
 
 type EditBookPageProps = {
-  books: Book[]
   onUpdate: (id: string, draft: BookDraft) => Promise<void>
 }
 
-export function EditBookPage({ books, onUpdate }: EditBookPageProps) {
+export function EditBookPage({ onUpdate }: EditBookPageProps) {
   const { id } = useParams()
   const navigate = useNavigate()
-  const book = books.find((item) => item.id === id)
+  const { load, retry } = useBook(id)
+
+  if (load.status === 'loading') {
+    return <p role="status">Загружаем книгу…</p>
+  }
+
+  if (load.status === 'error') {
+    return (
+      <section>
+        <p role="alert">{load.message}</p>
+        <button type="button" onClick={retry}>Повторить</button>
+      </section>
+    )
+  }
+
+  const book = load.book
 
   if (!book) {
     return (

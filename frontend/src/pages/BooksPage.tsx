@@ -1,56 +1,62 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { BookCard } from '../components/BookCard'
-import type { Book, BookStatus } from '../types/book'
+import { BookFiltersForm } from '../components/BookFiltersForm'
+import { useBooks } from '../hooks/useBooks'
+import { emptyBookFilters } from '../services/books'
+import type { BookFilters } from '../services/books'
 
-type BooksPageProps = { books: Book[] }
+export function BooksPage() {
+  const [filters, setFilters] = useState<BookFilters>(emptyBookFilters)
+  const { load, retry } = useBooks(filters)
 
-export function BooksPage({ books }: BooksPageProps) {
-  const [status, setStatus] = useState<BookStatus | 'all'>('all')
+  const hasFilters =
+    filters.query !== '' ||
+    filters.status !== 'all' ||
+    filters.genreId !== 'all'
 
-  const visibleBooks = books.filter(
-    (book) => status === 'all' || book.status === status
-  )
+  function resetFilters() {
+    setFilters(emptyBookFilters)
+  }
 
   return (
     <section>
       <h1>Мои книги</h1>
       <Link to="/books/new">Добавить книгу</Link>
 
-      <div className="filter">
-        <label htmlFor="status-filter">Статус:</label>
-        <select
-          id="status-filter"
-          value={status}
-          onChange={(e) => {
-            const value = e.target.value
-            if (
-              value === 'all' ||
-              value === 'want' ||
-              value === 'reading' ||
-              value === 'done'
-            ) {
-              setStatus(value)
-            }
-          }}
-        >
-          <option value="all">Все</option>
-          <option value="want">Хочу прочитать</option>
-          <option value="reading">Читаю</option>
-          <option value="done">Прочитано</option>
-        </select>
-        <button type="button" onClick={() => setStatus('all')}>
-          Сбросить фильтр
-        </button>
-      </div>
+      <BookFiltersForm
+        value={filters}
+        pending={load.status === 'loading'}
+        onApply={setFilters}
+      />
 
-      {books.length === 0 ? (
-        <p>Книг пока нет.</p>
-      ) : visibleBooks.length === 0 ? (
-        <p>Нет книг с выбранным статусом.</p>
-      ) : (
+      {load.status === 'loading' && <p role="status">Загружаем книги…</p>}
+
+      {load.status === 'error' && (
+        <div>
+          <p role="alert">{load.message}</p>
+          <button type="button" onClick={retry}>Повторить</button>
+        </div>
+      )}
+
+      {load.status === 'success' && load.data.length === 0 && (
+        hasFilters ? (
+          <div>
+            <p>По выбранным условиям книг не найдено.</p>
+            <button type="button" onClick={resetFilters}>
+              Сбросить фильтры
+            </button>
+          </div>
+        ) : (
+          <p>
+            Книг пока нет. <Link to="/books/new">Добавьте первую книгу.</Link>
+          </p>
+        )
+      )}
+
+      {load.status === 'success' && load.data.length > 0 && (
         <div className="book-list">
-          {visibleBooks.map((book) => (
+          {load.data.map((book) => (
             <BookCard key={book.id} book={book} />
           ))}
         </div>

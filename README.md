@@ -128,3 +128,19 @@ npm run preview
 - ЛР 7: объяснение внешнего ключа и `RESTRICT`, составного запроса со связанной таблицей и фильтров `ilike` / `eq`.
 
 Весь код проверяла сама: запускала `npm run dev`, смотрела результат в браузере и в Network, проверяла ошибки, пустой справочник, вход и выход под двумя аккаунтами и запрет доступа к чужим записям, пересобирала после изменений. Пароль базы, пароли аккаунтов и ключи ИИ не передавались.
+
+## Backend (ЛР8)
+
+Backend лежит в папке `backend` (Express + TypeScript).
+
+Запуск:
+
+    cd backend
+    npm install
+    npm run dev
+
+Сервер стартует на http://localhost:3000. Для frontend нужна переменная `VITE_API_BASE_URL=http://localhost:3000` в `frontend/.env.local` (пример — в `frontend/.env.example`).
+
+Тесты: `npm test` в папке `backend`.
+
+Описание маршрутов: `docs/api.md`.

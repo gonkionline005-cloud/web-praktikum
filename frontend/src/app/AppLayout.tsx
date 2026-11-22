@@ -21,6 +21,7 @@ export function AppLayout({ auth }: { auth: AuthState }) {
             <>
               <NavLink to="/books" end>Книги</NavLink>
               <NavLink to="/books/new">Добавить</NavLink>
+              <NavLink to="/summary">Сводка</NavLink>
             </>
           )}
           {auth.status === 'guest' && <NavLink to="/auth">Войти</NavLink>}

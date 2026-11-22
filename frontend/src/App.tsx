@@ -9,6 +9,7 @@ import { BooksPage } from './pages/BooksPage'
 import { BookDetailsPage } from './pages/BookDetailsPage'
 import { NewBookPage } from './pages/NewBookPage'
 import { EditBookPage } from './pages/EditBookPage'
+import { SummaryPage } from './pages/SummaryPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import './App.css'
 
@@ -37,6 +38,7 @@ export default function App() {
 
         <Route element={<RequireAuth auth={auth} />}>
           <Route path="books" element={<BooksPage key={userId} />} />
+          <Route path="summary" element={<SummaryPage key={userId} />} />
           <Route
             path="books/new"
             element={<NewBookPage onCreate={createBook} />}

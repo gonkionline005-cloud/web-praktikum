@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import type { BookDraft } from './types/book'
 import * as booksApi from './services/books'
+import { ApiError } from './services/api'
 import { useAuth } from './hooks/useAuth'
 import { AppLayout } from './app/AppLayout'
 import { RequireAuth } from './components/RequireAuth'
@@ -16,9 +17,12 @@ import './App.css'
 export default function App() {
   const auth = useAuth()
   const userId = auth.status === 'authenticated' ? auth.session.user.id : null
+  const accessToken =
+    auth.status === 'authenticated' ? auth.session.access_token : null
 
   async function createBook(draft: BookDraft): Promise<string> {
-    const created = await booksApi.createBook(draft)
+    if (!accessToken) throw new ApiError(401)
+    const created = await booksApi.createBook(draft, accessToken)
     return created.id
   }
 
@@ -38,7 +42,10 @@ export default function App() {
 
         <Route element={<RequireAuth auth={auth} />}>
           <Route path="books" element={<BooksPage key={userId} />} />
-          <Route path="summary" element={<SummaryPage key={userId} />} />
+          <Route
+            path="summary"
+            element={<SummaryPage key={userId} accessToken={accessToken} />}
+          />
           <Route
             path="books/new"
             element={<NewBookPage onCreate={createBook} />}

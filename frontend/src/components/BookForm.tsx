@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link } from 'react-router' 
 import type { BookDraft, BookStatus } from '../types/book'
 import { useGenres } from '../hooks/useGenres'
+import { ApiError } from '../services/api' 
 
 type BookFormProps = {
   initialValues: BookDraft
@@ -31,6 +33,7 @@ export function BookForm(props: BookFormProps) {
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  const [sessionExpired, setSessionExpired] = useState(false) 
   const submitting = useRef(false)
 
   const { load, retry } = useGenres()
@@ -75,6 +78,7 @@ export function BookForm(props: BookFormProps) {
     try {
       setPending(true)
       setSubmitError('')
+      setSessionExpired(false) 
       await props.onSave({
         title,
         author,
@@ -84,6 +88,7 @@ export function BookForm(props: BookFormProps) {
         note: draft.note.trim(),
       })
     } catch (e: unknown) {
+      setSessionExpired(e instanceof ApiError && e.status === 401) 
       setSubmitError(
         e instanceof Error ? e.message : 'Не удалось сохранить запись.'
       )
@@ -194,6 +199,7 @@ export function BookForm(props: BookFormProps) {
 
       {error && <p role="alert" className="form-error">{error}</p>}
       {submitError && <p role="alert" className="form-error">{submitError}</p>}
+      {sessionExpired && <Link to="/auth">Войти снова</Link>} {/* ЛР9 */}
 
       <button type="submit" disabled={!canSave || pending}>
         {pending ? 'Сохраняем…' : 'Сохранить'}

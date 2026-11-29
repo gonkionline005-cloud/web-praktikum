@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import type { Book, BookDraft, BookStatus } from '../types/book'
+import { apiFetch } from './api'
 
 export type BookFilters = {
   query: string
@@ -93,16 +94,15 @@ export async function getBook(id: string): Promise<Book | null> {
   return data ? fromRow(data) : null
 }
 
-export async function createBook(draft: BookDraft): Promise<Book> {
-  const { data, error } = await supabase
-    .from('books')
-    .insert(toWrite(draft))
-    .select(bookColumns)
-    .single()
-    .overrideTypes<BookRow, { merge: false }>()
-
-  if (error) throw new Error(`Не удалось создать книгу: ${error.message}`)
-  return fromRow(data)
+export async function createBook(
+  draft: BookDraft,
+  accessToken: string,
+): Promise<Book> {
+  const row = await apiFetch<BookRow>('/api/books', accessToken, {
+    method: 'POST',
+    body: JSON.stringify(draft),
+  })
+  return fromRow(row)
 }
 
 export async function updateBook(id: string, draft: BookDraft): Promise<Book> {

@@ -1,8 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { calculateBookSummary } from './summary.js'
-import { parseSummaryBody } from './parser.js'
-import { HttpError } from './errors.js'
 
 test('empty list', () => {
   assert.deepEqual(calculateBookSummary([]), {
@@ -29,18 +27,4 @@ test('average is rounded to one decimal', () => {
     { status: 'done', rating: 4 },
   ])
   assert.equal(result.averageRating, 4.3)
-})
-
-test('wrong body is rejected with 400', () => {
-  for (const body of [undefined, null, [], {}, { items: 'x' }, { items: [{ status: 'done', rating: 6 }] }, { items: [{ status: 'xxx', rating: 1 }] }]) {
-    assert.throws(
-      () => parseSummaryBody(body),
-      (error: unknown) => error instanceof HttpError && error.status === 400,
-    )
-  }
-})
-
-test('correct body is accepted', () => {
-  const items = [{ status: 'done' as const, rating: 5 }]
-  assert.deepEqual(parseSummaryBody({ items }), items)
 })

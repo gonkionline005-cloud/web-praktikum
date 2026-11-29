@@ -1,17 +1,19 @@
 import express from 'express'
 import cors from 'cors'
+import { getAuth, requireUser } from './auth.js'
+import { insertBook, loadBooksForSummary } from './books.js'
+import { config } from './config.js'
 import { HttpError } from './errors.js'
-import { parseSummaryBody } from './parser.js'
+import { createUserClient } from './supabase.js'
 import { calculateBookSummary } from './summary.js'
+import { parseCreateBook, parseSummaryQuery } from './validation.js'
 
 const app = express()
-const port = Number(process.env.PORT ?? 3000)
-const frontendOrigin = process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173'
 
 app.use(cors({
-  origin: frontendOrigin,
+  origin: config.frontendOrigin,
   methods: ['GET', 'POST'],
-  allowedHeaders: ['Content-Type'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 }))
 app.use(express.json({ limit: '100kb' }))
 
@@ -19,12 +21,21 @@ app.get('/api/health', (_request, response) => {
   response.status(200).json({ status: 'ok' })
 })
 
-app.post('/api/summary/:kind', (request, response) => {
-  if (request.params.kind !== 'books') {
-    throw new HttpError(404, 'NOT_FOUND', 'Вид сводки не найден')
-  }
+app.post('/api/books', requireUser, async (request, response) => {
+  const input = parseCreateBook(request.body)
+  const { token, userId } = getAuth(response)
+  const supabase = createUserClient(token)
 
-  const items = parseSummaryBody(request.body)
+  const data = await insertBook(supabase, userId, input)
+  response.status(201).json({ data })
+})
+
+app.get('/api/summary', requireUser, async (request, response) => {
+  const { status } = parseSummaryQuery(request.query)
+  const { token } = getAuth(response)
+  const supabase = createUserClient(token)
+
+  const items = await loadBooksForSummary(supabase, status)
   const data = calculateBookSummary(items)
   response.status(200).json({ data })
 })
@@ -38,7 +49,7 @@ app.use((_request, response) => {
 app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
   if (error instanceof HttpError) {
     return response.status(error.status).json({
-      error: { code: error.code, message: error.message },
+      error: { code: error.code, message: error.message, fields: error.fields },
     })
   }
   if (typeof error === 'object' && error !== null && 'type' in error) {
@@ -48,8 +59,8 @@ app.use((error: unknown, _request: express.Request, response: express.Response, 
       })
     }
     if (error.type === 'entity.too.large') {
-      return response.status(400).json({
-        error: { code: 'VALIDATION_ERROR', message: 'Тело запроса слишком большое' },
+      return response.status(413).json({
+        error: { code: 'PAYLOAD_TOO_LARGE', message: 'Тело запроса слишком большое' },
       })
     }
   }
@@ -59,4 +70,4 @@ app.use((error: unknown, _request: express.Request, response: express.Response, 
   })
 })
 
-app.listen(port, () => console.log(`API: http://localhost:${port}`))
+app.listen(config.port, () => console.log(`API: http://localhost:${config.port}`))

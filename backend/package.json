@@ -6,7 +6,8 @@
   "dev": "tsx watch --env-file=.env src/index.ts",
   "typecheck": "tsc --noEmit",
   "build": "tsc",
-  "start": "node --env-file=.env dist/index.js",
+  "start": "node dist/index.js",
+  "start:local": "node --env-file=.env dist/index.js",
   "test": "npm run build && node --test \"dist/**/*.test.js\""
 },
   "dependencies": {

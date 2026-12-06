@@ -12,7 +12,7 @@ const app = express()
 
 app.use(cors({
   origin: config.frontendOrigin,
-  methods: ['GET', 'POST'],
+  methods: ['GET', 'POST', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }))
 app.use(express.json({ limit: '100kb' }))
@@ -70,4 +70,6 @@ app.use((error: unknown, _request: express.Request, response: express.Response, 
   })
 })
 
-app.listen(config.port, () => console.log(`API: http://localhost:${config.port}`))
+app.listen(config.port, config.host, () => {
+  console.log(`API is listening on ${config.host}:${config.port}`)
+})

@@ -45,6 +45,8 @@ export function AuthPage({ auth }: { auth: AuthState }) {
     try {
       setPending(true)
       if (mode === 'register') {
+        
+      //при регистрации
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
@@ -57,11 +59,14 @@ export function AuthPage({ auth }: { auth: AuthState }) {
           setMessage('Проверьте почту и подтвердите регистрацию, затем войдите.')
         }
       } else {
+
+       //вход
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
         })
         if (signInError) throw signInError
+
         navigate(target, { replace: true })
       }
     } catch (e: unknown) {

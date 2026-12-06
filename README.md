@@ -188,16 +188,15 @@ Backend (`backend/.env`):
 - `src/errors.ts` — класс ошибки с HTTP-кодом;
 - `src/*.test.ts` — тесты (`npm test`).
 
-## Использование ИИ
+## Публикация (ЛР10)
 
-Использовала ИИ (Claude) в процессе работы над лабораторными:
+- Frontend: https://library-frontend-d4ym.onrender.com
+- Backend: https://web-praktikum.onrender.com (проверка: `/api/health`)
+- Репозиторий: https://github.com/gonkionline005-cloud/web-praktikum
 
-- ЛР 1–2: как связаны `index.html`, `main.tsx` и `App.tsx`; ошибка «detected dubious ownership» при работе с флешкой; связка BrowserRouter / Routes / Route / Outlet и передача props;
-- ЛР 3–4: разбор состояния в `App`, формы с черновиком, фильтра, загрузки справочника через `fetch`, `useEffect` и `AbortController`;
-- ЛР 5: объяснение SQL-схемы, GRANT и RLS, настройки Supabase и подключения клиента;
-- ЛР 6: объяснение сессий Supabase Auth, политик RLS (`USING` и `WITH CHECK`), защищённых маршрутов и переноса записей из состояния в базу;
-- ЛР 7: объяснение внешнего ключа и `RESTRICT`, составного запроса со связанной таблицей и фильтров `ilike` / `eq`;
-- ЛР 8: объяснение разницы между frontend и backend, маршрутов, кодов ответов, CORS, проверки JSON и тестов `node:test`;
-- ЛР 9: объяснение передачи токена из frontend в backend, проверки пользователя через Supabase Auth, отдельного клиента на каждый запрос и связи с RLS.
+Backend опубликован как Web Service (папка `backend`, `npm ci && npm run build`, `npm start`), frontend как Static Site (папка `frontend`, `dist`, SPA fallback `/*` → `/index.html`). Подробности, переменные окружения, настройки Supabase Auth и сценарий проверки: `docs/deployment.md`.
+
+Локальная контрольная сборка: `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, затем `npm run start:local` (backend) и `npm run preview` (frontend).
+
 
 Весь код проверяла сама: запускала `npm run dev`, смотрела результат в браузере и в Network, проверяла ошибки, пустой справочник, вход и выход под двумя аккаунтами и запрет доступа к чужим записям, запускала `npm test`, проверяла маршруты API через `curl`, пересобирала после изменений. Пароль базы, пароли аккаунтов, токены и ключи ИИ не передавались.

@@ -107,3 +107,14 @@ Auth: провайдер Email включён, Confirm email включено, S
 5. Проверка `owner_id` в теле запроса покрыта тестом.
 
 Коммит: 603dac3 Lab 9: connect Node API to Supabase
+
+## ЛР10. Публикация full-stack приложения
+
+- backend: `PORT` проверяется, сервер слушает `0.0.0.0`, `FRONTEND_ORIGIN` обязательна и проверяется как точный origin, CORS пропускает preflight с `Authorization`;
+- `npm start` запускает `node dist/index.js` без tsx и без `.env`, `npm run start:local` читает `backend/.env`;
+- backend опубликован на Render как Web Service: https://web-praktikum.onrender.com (`/api/health` → `{"status":"ok"}`);
+- frontend опубликован на Render как Static Site: https://library-frontend-d4ym.onrender.com, три `VITE_` переменные заданы в настройках сборки, SPA fallback `/*` → `/index.html`;
+- Supabase Auth: Site URL и redirect URL настроены на публичный frontend;
+- проверка в приватном окне и с телефона: регистрация, вход, создание через Node (201), обновление страницы, изменение, фильтры, сводка (200), второй аккаунт, удаление, выход;
+- secret key и `service_role` не используются, в репозитории и в сборке их нет;
+- коммит: (хеш после push)

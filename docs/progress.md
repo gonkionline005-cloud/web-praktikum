@@ -117,4 +117,4 @@ Auth: провайдер Email включён, Confirm email включено, S
 - Supabase Auth: Site URL и redirect URL настроены на публичный frontend;
 - проверка в приватном окне и с телефона: регистрация, вход, создание через Node (201), обновление страницы, изменение, фильтры, сводка (200), второй аккаунт, удаление, выход;
 - secret key и `service_role` не используются, в репозитории и в сборке их нет;
-- коммит: (хеш после push)
+- коммит: a08d508 (HEAD -> main, origin/main, origin/HEAD) Lab 10: deploy full-stack application
